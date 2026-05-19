@@ -87,7 +87,7 @@
       "architecturalDecisions": []
     },
     "auth": {
-      "status": "domain_data_complete",
+      "status": "complete",
       "description": "Autenticação via Supabase: Google OAuth, Apple Sign-In, Anônimo, upgrade de conta",
       "dependencies": [
         "supabase",
@@ -139,14 +139,45 @@
         "upgrade_with_email",
         "sign_out",
         "get_current_user",
-        "watch_auth_state"
+        "watch_auth_state",
+        "sign_in_with_email_password"
       ],
       "invariants": [
-        "App never forces login — signInAnonymously is automatic on launch",
+        "SplashScreen is the ONLY caller of signInAnonymous",
+        "currentUserProvider never null after Splash in normal use",
         "canPlayRanked is the ONLY guard for ranked access",
         "upgradeWithEmail preserves existing UUID"
       ],
-      "testCoverage": "51/51 passing, ≥90% coverage"
+      "testCoverage": "51/51 passing, ≥90% coverage",
+      "presentation": {
+        "status": "complete",
+        "files": {
+          "providers": [
+            "lib/features/auth/presentation/providers/auth_provider.dart",
+            "lib/features/auth/presentation/providers/auth_notifier.dart"
+          ],
+          "screens": [
+            "lib/features/auth/presentation/screens/splash_screen.dart",
+            "lib/features/auth/presentation/screens/login_screen.dart",
+            "lib/features/auth/presentation/screens/register_screen.dart",
+            "lib/features/auth/presentation/screens/upgrade_account_screen.dart"
+          ],
+          "widgets": [
+            "lib/features/auth/presentation/widgets/auth_form_field.dart",
+            "lib/features/auth/presentation/widgets/google_sign_in_button.dart",
+            "lib/features/auth/presentation/widgets/apple_sign_in_button.dart"
+          ]
+        },
+        "exposedProviders": [
+          "currentUserProvider",
+          "authNotifierProvider"
+        ],
+        "guards": {
+          "/game/ranked": "anonymous → /auth/upgrade",
+          "/auth/login|register": "authenticated → /home",
+          "/auth/upgrade": "registered → /home"
+        }
+      }
     },
     "game": {
       "status": "planned",

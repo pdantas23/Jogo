@@ -12,6 +12,10 @@ abstract interface class AuthRemoteDataSource {
   Future<UserModel> signInAnonymous();
   Future<UserModel> signInWithGoogle();
   Future<UserModel> signInWithApple();
+  Future<UserModel> signInWithEmailPassword({
+    required String email,
+    required String password,
+  });
   Future<UserModel> upgradeWithEmail({
     required String email,
     required String password,
@@ -96,6 +100,28 @@ final class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     } on AuthException catch (e) {
       throw SupabaseException(e.message);
     } on SignInWithAppleAuthorizationException catch (e) {
+      throw SupabaseException(e.message);
+    }
+  }
+
+  @override
+  Future<UserModel> signInWithEmailPassword({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await _supabase.auth.signInWithPassword(
+        email: email,
+        password: password,
+      );
+      final userId = response.user?.id;
+      if (userId == null) {
+        throw const SupabaseException(
+          'signInWithEmailPassword: user null',
+        );
+      }
+      return _fetchProfile(userId);
+    } on AuthException catch (e) {
       throw SupabaseException(e.message);
     }
   }

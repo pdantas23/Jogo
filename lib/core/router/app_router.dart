@@ -3,9 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:quoridor/core/constants/route_constants.dart';
 import 'package:quoridor/core/router/route_guards.dart';
+import 'package:quoridor/features/auth/presentation/providers/auth_provider.dart';
+import 'package:quoridor/features/auth/presentation/screens/login_screen.dart';
+import 'package:quoridor/features/auth/presentation/screens/register_screen.dart';
+import 'package:quoridor/features/auth/presentation/screens/splash_screen.dart';
+import 'package:quoridor/features/auth/presentation/screens/upgrade_account_screen.dart';
 
 // ---------------------------------------------------------------------------
-// Placeholders — substituídos pelas telas reais em T06–T13
+// Placeholders — substituídos pelas telas reais em T10–T14
 // ---------------------------------------------------------------------------
 
 class _PlaceholderScreen extends StatelessWidget {
@@ -23,8 +28,8 @@ class _PlaceholderScreen extends StatelessWidget {
 
 /// Provider global do GoRouter.
 ///
-/// Usa RouterNotifier para reagir ao estado de auth.
-/// Guards de auth ativados em T06.
+/// Usa `_RouterNotifier` para reagir ao estado de auth e re-avaliar
+/// os guards de rota. Guards ativados em T06.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final notifier = _RouterNotifier(ref);
   return GoRouter(
@@ -34,23 +39,27 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: RouteConstants.splash,
-        builder: (context, state) => const _PlaceholderScreen('Splash'),
+        builder: (context, state) => const SplashScreen(),
       ),
       GoRoute(
         path: RouteConstants.home,
-        builder: (context, state) => const _PlaceholderScreen('Home'),
+        builder: (context, state) =>
+            const _PlaceholderScreen('Home'),
       ),
       GoRoute(
         path: RouteConstants.gameOffline,
-        builder: (context, state) => const _PlaceholderScreen('Game Offline'),
+        builder: (context, state) =>
+            const _PlaceholderScreen('Game Offline'),
       ),
       GoRoute(
         path: RouteConstants.gameCasual,
-        builder: (context, state) => const _PlaceholderScreen('Game Casual'),
+        builder: (context, state) =>
+            const _PlaceholderScreen('Game Casual'),
       ),
       GoRoute(
         path: RouteConstants.gameRanked,
-        builder: (context, state) => const _PlaceholderScreen('Game Ranked'),
+        builder: (context, state) =>
+            const _PlaceholderScreen('Game Ranked'),
       ),
       GoRoute(
         path: RouteConstants.matchmaking,
@@ -59,25 +68,25 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: RouteConstants.ranking,
-        builder: (context, state) => const _PlaceholderScreen('Ranking'),
+        builder: (context, state) =>
+            const _PlaceholderScreen('Ranking'),
       ),
       GoRoute(
         path: RouteConstants.settings,
-        builder: (context, state) => const _PlaceholderScreen('Settings'),
+        builder: (context, state) =>
+            const _PlaceholderScreen('Settings'),
       ),
       GoRoute(
         path: RouteConstants.authLogin,
-        builder: (context, state) => const _PlaceholderScreen('Login'),
+        builder: (context, state) => const LoginScreen(),
       ),
       GoRoute(
         path: RouteConstants.authRegister,
-        builder: (context, state) =>
-            const _PlaceholderScreen('Register'),
+        builder: (context, state) => const RegisterScreen(),
       ),
       GoRoute(
         path: RouteConstants.authUpgrade,
-        builder: (context, state) =>
-            const _PlaceholderScreen('Upgrade Account'),
+        builder: (context, state) => const UpgradeAccountScreen(),
       ),
     ],
   );
@@ -87,15 +96,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
 // Notifier — força refresh do GoRouter quando auth muda
 // ---------------------------------------------------------------------------
 
-/// Escuta mudanças no provider de auth e notifica o GoRouter para
-/// re-avaliar os redirects. Substituir pelo provider real em T06.
+/// Escuta mudanças no `currentUserProvider` e notifica o GoRouter para
+/// re-avaliar os redirects.
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
-    // TODO(T06): ref.listen(currentUserProvider, (prev, next) {
-    //   notifyListeners();
-    // })
+    _ref.listen(currentUserProvider, (prev, next) => notifyListeners());
   }
 
-  // ignore: unused_field -- substituir em T06
   final Ref _ref;
 }

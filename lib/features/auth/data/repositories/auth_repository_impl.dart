@@ -35,6 +35,20 @@ final class AuthRepositoryImpl implements AuthRepository {
       _run(() async => UserMapper.toEntity(await _remote.signInWithApple()));
 
   @override
+  Future<Either<Failure, UserEntity>> signInWithEmailPassword({
+    required String email,
+    required String password,
+  }) =>
+      _run(
+        () async => UserMapper.toEntity(
+          await _remote.signInWithEmailPassword(
+            email: email,
+            password: password,
+          ),
+        ),
+      );
+
+  @override
   Future<Either<Failure, UserEntity>> upgradeWithEmail({
     required String email,
     required String password,

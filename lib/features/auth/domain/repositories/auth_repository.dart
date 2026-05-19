@@ -16,6 +16,12 @@ abstract interface class AuthRepository {
   /// Autentica via Apple Sign-In com identity_token nativo.
   Future<Either<Failure, UserEntity>> signInWithApple();
 
+  /// Autentica usuário registrado via email + senha.
+  Future<Either<Failure, UserEntity>> signInWithEmailPassword({
+    required String email,
+    required String password,
+  });
+
   /// Converte conta anônima em registrada via email + senha.
   ///
   /// Preserva o UUID do usuário anônimo — histórico mantido.
