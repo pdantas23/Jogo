@@ -1,0 +1,36 @@
+{
+  "@@locale": "en",
+  "appTitle": "Quoridor",
+  "loginButton": "Sign in",
+  "registerButton": "Create account",
+  "continueAnonymously": "Continue without account",
+  "myTurn": "Your turn",
+  "opponentTurn": "Opponent's turn",
+  "wallsLeft": "{count} walls",
+  "@wallsLeft": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "win": "You win!",
+  "lose": "You lose",
+  "eloChange": "{change} ELO",
+  "@eloChange": {
+    "placeholders": {
+      "change": { "type": "int" }
+    }
+  },
+  "playOffline": "Play offline",
+  "playCasual": "Casual match",
+  "playRanked": "Ranked match",
+  "ranking": "Ranking",
+  "settings": "Settings",
+  "searching": "Searching for opponent…",
+  "cancelSearch": "Cancel",
+  "resign": "Resign",
+  "invalidMove": "Invalid move",
+  "invalidWall": "Invalid wall position",
+  "notYourTurn": "Not your turn",
+  "noWallsLeft": "No walls remaining",
+  "upgradeAccount": "Create account to play ranked"
+}

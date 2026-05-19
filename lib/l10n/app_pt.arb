@@ -1,0 +1,36 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Quoridor",
+  "loginButton": "Entrar",
+  "registerButton": "Criar conta",
+  "continueAnonymously": "Continuar sem conta",
+  "myTurn": "Sua vez",
+  "opponentTurn": "Vez do adversário",
+  "wallsLeft": "{count} paredes",
+  "@wallsLeft": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "win": "Você venceu!",
+  "lose": "Você perdeu",
+  "eloChange": "{change} ELO",
+  "@eloChange": {
+    "placeholders": {
+      "change": { "type": "int" }
+    }
+  },
+  "playOffline": "Jogar offline",
+  "playCasual": "Partida casual",
+  "playRanked": "Partida ranqueada",
+  "ranking": "Ranking",
+  "settings": "Configurações",
+  "searching": "Procurando adversário…",
+  "cancelSearch": "Cancelar",
+  "resign": "Desistir",
+  "invalidMove": "Movimento inválido",
+  "invalidWall": "Posição de parede inválida",
+  "notYourTurn": "Não é sua vez",
+  "noWallsLeft": "Sem paredes restantes",
+  "upgradeAccount": "Criar conta para jogar ranked"
+}

@@ -1,0 +1,10 @@
+# Configuração do build_runner.
+#
+# riverpod_generator desabilitado: o projeto usa providers manuais
+# (StateNotifierProvider, StreamProvider, etc.) conforme CLAUDE.md.
+# O riverpod_generator 2.x usa analyzer 7.x que não suporta Dart 3.11.
+targets:
+  $default:
+    builders:
+      riverpod_generator|riverpod_generator:
+        enabled: false

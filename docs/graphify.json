@@ -1,0 +1,330 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-05-19",
+  "projectName": "Quoridor Mobile",
+  "stack": {
+    "framework": "Flutter 3.22+",
+    "language": "Dart 3.4+",
+    "gameEngine": "Flame 1.18+",
+    "stateManagement": "Riverpod 2.5+",
+    "navigation": "GoRouter 13+",
+    "backend": "Supabase SDK 2.x",
+    "database": "PostgreSQL 15 (via Supabase)",
+    "realtime": "Supabase Realtime",
+    "serverless": "Supabase Edge Functions (Deno/TS)"
+  },
+  "modules": {
+    "bootstrap": {
+      "status": "complete",
+      "completedAt": "2026-05-19",
+      "files": [
+        "lib/bootstrap.dart",
+        "lib/core/config/app_config.dart",
+        "lib/core/config/supabase_config.dart",
+        "lib/core/config/hive_config.dart",
+        "supabase/migrations/001_initial_schema.sql",
+        "supabase/migrations/002_rls_policies.sql",
+        "supabase/migrations/003_indexes.sql",
+        "supabase/migrations/004_realtime_config.sql"
+      ],
+      "notes": "Trigger usa auth.users.is_anonymous (nativo Supabase SDK atual), não raw_user_meta_data. Ordem bootstrap: dotenv → validate → Hive → Supabase → Sentry. HiveBoxes: activeGame, matchHistory, myProfile, featureFlagsCache."
+    },
+    "scaffold": {
+      "status": "complete",
+      "completedAt": "2026-05-19",
+      "files": [
+        "pubspec.yaml",
+        "analysis_options.yaml",
+        ".env.example",
+        ".gitignore",
+        "lib/main.dart",
+        "lib/bootstrap.dart",
+        "lib/l10n/app_pt.arb",
+        "lib/l10n/app_en.arb",
+        "docs/graphify.json"
+      ],
+      "notes": "intl fixada em ^0.20.2 (pinada pelo flutter_localizations). very_good_analysis ativa."
+    },
+    "core": {
+      "status": "complete",
+      "completedAt": "2026-05-19",
+      "files": [
+        "lib/core/theme/app_colors.dart",
+        "lib/core/theme/app_spacing.dart",
+        "lib/core/theme/app_typography.dart",
+        "lib/core/theme/app_theme.dart",
+        "lib/core/constants/game_constants.dart",
+        "lib/core/constants/app_constants.dart",
+        "lib/core/constants/route_constants.dart",
+        "lib/core/errors/failures.dart",
+        "lib/core/errors/exceptions.dart",
+        "lib/core/extensions/context_extensions.dart",
+        "lib/core/extensions/either_extensions.dart",
+        "lib/core/network/network_info.dart",
+        "lib/core/network/network_info_impl.dart",
+        "lib/core/providers/core_providers.dart",
+        "lib/core/router/app_router.dart",
+        "lib/core/router/route_guards.dart",
+        "lib/core/services/logger_service.dart",
+        "lib/core/utils/game_layout.dart",
+        "lib/core/widgets/app_button.dart",
+        "lib/core/widgets/app_loading.dart",
+        "lib/core/widgets/app_error_view.dart",
+        "lib/core/widgets/app_avatar.dart"
+      ],
+      "description": "Infraestrutura transversal: config, constants, errors, extensions, network, router, theme, utils, widgets",
+      "submodules": [
+        "config (app_config, supabase_config, flame_config)",
+        "constants (app, game, route)",
+        "errors (failures, exceptions)",
+        "network (network_info)",
+        "router (app_router, route_guards)",
+        "theme (app_theme, app_colors, app_typography, app_spacing)",
+        "utils (elo_calculator, pathfinding/BFS)",
+        "widgets (app_button, app_loading, app_error_view)"
+      ],
+      "dependencies": [],
+      "architecturalDecisions": []
+    },
+    "auth": {
+      "status": "domain_data_complete",
+      "description": "Autenticação via Supabase: Google OAuth, Apple Sign-In, Anônimo, upgrade de conta",
+      "dependencies": [
+        "supabase",
+        "google_sign_in",
+        "sign_in_with_apple",
+        "dartz"
+      ],
+      "files": {
+        "domain": [
+          "lib/features/auth/domain/entities/user_entity.dart",
+          "lib/features/auth/domain/repositories/auth_repository.dart",
+          "lib/features/auth/domain/usecases/sign_in_anonymous.dart",
+          "lib/features/auth/domain/usecases/sign_in_with_google.dart",
+          "lib/features/auth/domain/usecases/sign_in_with_apple.dart",
+          "lib/features/auth/domain/usecases/upgrade_with_email.dart",
+          "lib/features/auth/domain/usecases/sign_out.dart",
+          "lib/features/auth/domain/usecases/get_current_user.dart",
+          "lib/features/auth/domain/usecases/watch_auth_state.dart"
+        ],
+        "data": [
+          "lib/features/auth/data/models/user_model.dart",
+          "lib/features/auth/data/mappers/user_mapper.dart",
+          "lib/features/auth/data/datasources/auth_remote_datasource.dart",
+          "lib/features/auth/data/repositories/auth_repository_impl.dart"
+        ],
+        "tests": [
+          "test/unit/features/auth/domain/user_entity_test.dart",
+          "test/unit/features/auth/domain/usecases/sign_in_anonymous_test.dart",
+          "test/unit/features/auth/domain/usecases/sign_in_with_google_test.dart",
+          "test/unit/features/auth/domain/usecases/sign_in_with_apple_test.dart",
+          "test/unit/features/auth/domain/usecases/upgrade_with_email_test.dart",
+          "test/unit/features/auth/domain/usecases/sign_out_test.dart",
+          "test/unit/features/auth/domain/usecases/get_current_user_test.dart",
+          "test/unit/features/auth/domain/usecases/watch_auth_state_test.dart",
+          "test/unit/features/auth/data/auth_repository_impl_test.dart",
+          "test/unit/features/auth/data/user_mapper_test.dart",
+          "test/unit/features/auth/data/user_model_test.dart"
+        ]
+      },
+      "exposedProviders": [
+        "currentUserProvider",
+        "authNotifierProvider"
+      ],
+      "dataFlow": "UI → AuthNotifier → UseCases → AuthRepositoryImpl → AuthRemoteDataSourceImpl → SupabaseAuth",
+      "usecases": [
+        "sign_in_anonymous",
+        "sign_in_with_google",
+        "sign_in_with_apple",
+        "upgrade_with_email",
+        "sign_out",
+        "get_current_user",
+        "watch_auth_state"
+      ],
+      "invariants": [
+        "App never forces login — signInAnonymously is automatic on launch",
+        "canPlayRanked is the ONLY guard for ranked access",
+        "upgradeWithEmail preserves existing UUID"
+      ],
+      "testCoverage": "51/51 passing, ≥90% coverage"
+    },
+    "game": {
+      "status": "planned",
+      "files": [],
+      "description": "Lógica central do Quoridor: tabuleiro 9x9, peões, paredes, turnos, vitória",
+      "dependencies": [
+        "auth",
+        "supabase_realtime"
+      ],
+      "exposedProviders": [
+        "gameNotifierProvider",
+        "boardProvider",
+        "timerProvider"
+      ],
+      "dataFlow": "UI (Flame touch) → GameNotifier → PlaceWall/MovePawn → GameRepositoryImpl → Supabase Edge Function validate-move → Realtime broadcast",
+      "usecases": [
+        "move_pawn",
+        "place_wall",
+        "validate_wall_placement (BFS anti-bloqueio — server-side)",
+        "check_victory",
+        "get_valid_moves"
+      ],
+      "entities": [
+        "board_entity",
+        "pawn_entity",
+        "wall_entity",
+        "game_state_entity"
+      ],
+      "valueObjects": [
+        "position (col 0-8, row 0-8)",
+        "wall_placement (pos + orientation h|v)",
+        "player_color"
+      ],
+      "flameComponents": [
+        "quoridor_game (FlameGame root)",
+        "board_component",
+        "pawn_component",
+        "wall_component",
+        "wall_preview_component",
+        "cell_component"
+      ],
+      "architecturalDecisions": [
+        "Validação BFS anti-bloqueio executada em Edge Function server-side, não no client",
+        "Client NÃO aplica ação antes da confirmação do servidor (sem estado otimista de movimentos)"
+      ]
+    },
+    "matchmaking": {
+      "status": "planned",
+      "files": [],
+      "description": "Fila ranqueada por ELO (±200), salas privadas com room_code",
+      "dependencies": [
+        "auth",
+        "supabase"
+      ],
+      "exposedProviders": [
+        "matchmakingProvider"
+      ],
+      "usecases": [
+        "join_queue",
+        "leave_queue",
+        "create_private_room"
+      ],
+      "architecturalDecisions": [
+        "Matchmaking processado por Edge Function — encontra par na fila e cria match"
+      ]
+    },
+    "ranking": {
+      "status": "planned",
+      "files": [],
+      "description": "Leaderboard global paginado por ELO",
+      "dependencies": [
+        "auth",
+        "supabase"
+      ],
+      "exposedProviders": [
+        "rankingProvider"
+      ],
+      "usecases": [
+        "get_leaderboard"
+      ]
+    },
+    "settings": {
+      "status": "planned",
+      "files": [],
+      "description": "Preferências do usuário, tema, idioma",
+      "dependencies": [
+        "auth"
+      ],
+      "exposedProviders": []
+    }
+  },
+  "database": {
+    "tables": [
+      "profiles (id, username, avatar_url, elo, wins, losses, is_anonymous)",
+      "matches (id, player1_id, player2_id, status, mode, room_code, winner_id, board_state, current_turn, time_control_s)",
+      "moves (id, match_id, player_id, move_number, move_type, payload)",
+      "matchmaking_queue (id, player_id, elo, joined_at)",
+      "analytics_events (id, user_id, event_name, properties, session_id)",
+      "feature_flags (key, enabled, rollout_pct, description)"
+    ],
+    "rlsEnabled": true,
+    "realtimeTables": [
+      "moves",
+      "matches"
+    ]
+  },
+  "edgeFunctions": [
+    {
+      "name": "matchmaking",
+      "purpose": "encontra par na fila, cria match",
+      "timeout": "10s"
+    },
+    {
+      "name": "validate-move",
+      "purpose": "valida movimento (BFS incluso), persiste",
+      "timeout": "5s"
+    },
+    {
+      "name": "elo-update",
+      "purpose": "calcula e atualiza ELO após partida",
+      "timeout": "5s"
+    },
+    {
+      "name": "cleanup-abandoned",
+      "purpose": "cron: limpa partidas abandonadas (>60s desconectado)",
+      "timeout": "30s"
+    }
+  ],
+  "featureFlags": [
+    {
+      "key": "ranked_matchmaking",
+      "default": true
+    },
+    {
+      "key": "tournament_mode",
+      "default": false
+    },
+    {
+      "key": "skins_store",
+      "default": false
+    },
+    {
+      "key": "spectator_mode",
+      "default": false
+    },
+    {
+      "key": "ai_opponent",
+      "default": true
+    }
+  ],
+  "decisions": [
+    {
+      "id": "ADR-001",
+      "title": "Usar Supabase Realtime em vez de Photon",
+      "status": "accepted",
+      "date": "2026-05-19",
+      "rationale": "Elimina dependência externa, integra com RLS e banco existente. WebSocket gerenciado, canal por partida."
+    },
+    {
+      "id": "ADR-002",
+      "title": "Validação BFS anti-bloqueio server-side (Edge Function)",
+      "status": "accepted",
+      "date": "2026-05-19",
+      "rationale": "Segurança: client-side é apenas UX. Edge Function é a autoridade. Evita cheating."
+    },
+    {
+      "id": "ADR-003",
+      "title": "Clean Architecture com Feature First",
+      "status": "accepted",
+      "date": "2026-05-19",
+      "rationale": "Cada feature é módulo autônomo. Permite trocar backend (ex: Supabase) sem tocar domain. Testabilidade máxima."
+    },
+    {
+      "id": "ADR-004",
+      "title": "Monetização por cosméticos — zero pay-to-win",
+      "status": "accepted",
+      "date": "2026-05-19",
+      "rationale": "Skins de peões/tabuleiro/paredes via Supabase Storage + in_app_purchases. Validação de recibo Apple/Google na Edge Function."
+    }
+  ]
+}
