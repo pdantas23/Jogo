@@ -79,8 +79,8 @@ class _GameScreenState extends ConsumerState<GameScreen> {
   Widget _buildGameView() {
     return Stack(
       children: [
-        // Tabuleiro Flame
-        GameWidget(game: _game),
+        // Tabuleiro Flame — RepaintBoundary isola repaints do Flame
+        RepaintBoundary(child: GameWidget(game: _game)),
         // HUD Flutter
         const GameHud(),
         // Overlay de resultado
