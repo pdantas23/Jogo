@@ -61,8 +61,24 @@ final class AccountLinkFailure extends Failure {
 }
 
 // ---------------------------------------------------------------------------
+// Posição
+// ---------------------------------------------------------------------------
+
+/// Coordenadas fora do tabuleiro (col/row devem ser 0–8).
+@immutable
+final class InvalidPositionFailure extends Failure {
+  const InvalidPositionFailure() : super('Posição fora do tabuleiro');
+}
+
+// ---------------------------------------------------------------------------
 // Jogo
 // ---------------------------------------------------------------------------
+
+/// Operação tentada em partida que não está ativa.
+@immutable
+final class GameNotActiveFailure extends Failure {
+  const GameNotActiveFailure() : super('Partida não está ativa');
+}
 
 /// Movimento de peão inválido (célula não alcançável).
 @immutable

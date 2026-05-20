@@ -180,37 +180,85 @@
       }
     },
     "game": {
-      "status": "planned",
-      "files": [],
+      "status": "in_progress",
       "description": "Lógica central do Quoridor: tabuleiro 9x9, peões, paredes, turnos, vitória",
       "dependencies": [
         "auth",
         "supabase_realtime"
       ],
+      "domain": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "entities": [
+            "lib/features/game/domain/entities/board_entity.dart",
+            "lib/features/game/domain/entities/pawn_entity.dart",
+            "lib/features/game/domain/entities/wall_entity.dart",
+            "lib/features/game/domain/entities/game_state_entity.dart",
+            "lib/features/game/domain/entities/bot_entity.dart"
+          ],
+          "valueObjects": [
+            "lib/features/game/domain/value_objects/position.dart",
+            "lib/features/game/domain/value_objects/wall_placement.dart",
+            "lib/features/game/domain/value_objects/wall_orientation.dart",
+            "lib/features/game/domain/value_objects/player_color.dart",
+            "lib/features/game/domain/value_objects/game_mode.dart",
+            "lib/features/game/domain/value_objects/game_status.dart",
+            "lib/features/game/domain/value_objects/bot_difficulty.dart"
+          ],
+          "repositories": [
+            "lib/features/game/domain/repositories/game_repository.dart"
+          ],
+          "usecases": [
+            "lib/features/game/domain/usecases/initialize_game.dart",
+            "lib/features/game/domain/usecases/move_pawn.dart",
+            "lib/features/game/domain/usecases/place_wall.dart",
+            "lib/features/game/domain/usecases/validate_wall_placement.dart",
+            "lib/features/game/domain/usecases/get_valid_pawn_moves.dart",
+            "lib/features/game/domain/usecases/check_victory.dart",
+            "lib/features/game/domain/usecases/resign_game.dart"
+          ],
+          "core": [
+            "lib/core/utils/pathfinding.dart"
+          ]
+        },
+        "tests": [
+          "test/unit/core/utils/pathfinding_test.dart",
+          "test/unit/features/game/domain/value_objects/position_test.dart",
+          "test/unit/features/game/domain/value_objects/wall_placement_test.dart",
+          "test/unit/features/game/domain/entities/board_entity_test.dart",
+          "test/unit/features/game/domain/usecases/get_valid_pawn_moves_test.dart",
+          "test/unit/features/game/domain/usecases/validate_wall_placement_test.dart",
+          "test/unit/features/game/domain/usecases/move_pawn_test.dart",
+          "test/unit/features/game/domain/usecases/place_wall_test.dart",
+          "test/unit/features/game/domain/usecases/check_victory_test.dart",
+          "test/unit/features/game/domain/usecases/initialize_game_test.dart",
+          "test/unit/features/game/domain/usecases/resign_game_test.dart"
+        ],
+        "testCoverage": "120/120 passing",
+        "invariants": [
+          "Position: col/row 0-8, create() retorna Either",
+          "WallPlacement: col/row 0-7, blockedEdges() retorna exatamente 2 pares",
+          "BFS: Pathfinding.hasPath() valida caminho para targetRow",
+          "GetValidPawnMoves: básico + salto direto + salto lateral (parede e borda)",
+          "ValidateWallPlacement: posição válida + sem sobreposição + BFS ok",
+          "CheckVictory: P1 vence em row 8, P2 vence em row 0",
+          "MovePawn/PlaceWall: validam turno, status, e delegam a sub-usecases",
+          "Use cases são puros (sincronos) — repositório é apenas para persistência"
+        ]
+      },
+      "data": {
+        "status": "planned"
+      },
+      "presentation": {
+        "status": "planned"
+      },
       "exposedProviders": [
         "gameNotifierProvider",
         "boardProvider",
         "timerProvider"
       ],
       "dataFlow": "UI (Flame touch) → GameNotifier → PlaceWall/MovePawn → GameRepositoryImpl → Supabase Edge Function validate-move → Realtime broadcast",
-      "usecases": [
-        "move_pawn",
-        "place_wall",
-        "validate_wall_placement (BFS anti-bloqueio — server-side)",
-        "check_victory",
-        "get_valid_moves"
-      ],
-      "entities": [
-        "board_entity",
-        "pawn_entity",
-        "wall_entity",
-        "game_state_entity"
-      ],
-      "valueObjects": [
-        "position (col 0-8, row 0-8)",
-        "wall_placement (pos + orientation h|v)",
-        "player_color"
-      ],
       "flameComponents": [
         "quoridor_game (FlameGame root)",
         "board_component",
@@ -221,7 +269,10 @@
       ],
       "architecturalDecisions": [
         "Validação BFS anti-bloqueio executada em Edge Function server-side, não no client",
-        "Client NÃO aplica ação antes da confirmação do servidor (sem estado otimista de movimentos)"
+        "Client NÃO aplica ação antes da confirmação do servidor (sem estado otimista de movimentos)",
+        "Use cases de game são puros/sincronos — não chamam repositório, apenas computam novo estado",
+        "BoardEntity.hasWallBetween() e WallPlacement.blockedEdges() encapsulam queries de adjacência",
+        "WallPlacement.overlapsWith() valida sobreposição antes do BFS (mais barato)"
       ]
     },
     "matchmaking": {
