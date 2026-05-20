@@ -386,23 +386,49 @@
       ]
     },
     "matchmaking": {
-      "status": "planned",
-      "files": [],
+      "status": "complete",
+      "completedAt": "2026-05-20",
       "description": "Fila ranqueada por ELO (±200), salas privadas com room_code",
-      "dependencies": [
-        "auth",
-        "supabase"
+      "dependencies": ["auth", "supabase"],
+      "files": {
+        "domain": [
+          "lib/features/matchmaking/domain/entities/match_entity.dart",
+          "lib/features/matchmaking/domain/entities/queue_entry_entity.dart",
+          "lib/features/matchmaking/domain/repositories/matchmaking_repository.dart",
+          "lib/features/matchmaking/domain/usecases/join_queue.dart",
+          "lib/features/matchmaking/domain/usecases/leave_queue.dart",
+          "lib/features/matchmaking/domain/usecases/watch_queue_status.dart",
+          "lib/features/matchmaking/domain/usecases/create_private_room.dart",
+          "lib/features/matchmaking/domain/usecases/join_private_room.dart"
+        ],
+        "data": [
+          "lib/features/matchmaking/data/datasources/matchmaking_remote_datasource.dart",
+          "lib/features/matchmaking/data/repositories/matchmaking_repository_impl.dart"
+        ],
+        "presentation": [
+          "lib/features/matchmaking/presentation/providers/matchmaking_notifier.dart",
+          "lib/features/matchmaking/presentation/providers/matchmaking_provider.dart",
+          "lib/features/matchmaking/presentation/screens/lobby_screen.dart",
+          "lib/features/matchmaking/presentation/screens/waiting_screen.dart"
+        ],
+        "edgeFunction": ["supabase/functions/matchmaking/index.ts"]
+      },
+      "tests": [
+        "test/unit/features/matchmaking/domain/usecases/matchmaking_usecases_test.dart",
+        "test/unit/features/matchmaking/data/matchmaking_repository_impl_test.dart"
       ],
-      "exposedProviders": [
-        "matchmakingProvider"
-      ],
-      "usecases": [
-        "join_queue",
-        "leave_queue",
-        "create_private_room"
+      "testCoverage": "15/15 passing",
+      "exposedProviders": ["matchmakingNotifierProvider"],
+      "invariants": [
+        "JoinQueue validates canPlayRanked in use case — not just UI",
+        "Room code 6 chars, expires in 10 min (checked via created_at)",
+        "WatchQueueStatus uses Realtime on matches table",
+        "Edge Function: casual=any pair, ranked=ELO±200 (expands ±50/min)",
+        "RankedNotAllowedFailure + AlreadyInQueueFailure added to failures"
       ],
       "architecturalDecisions": [
-        "Matchmaking processado por Edge Function — encontra par na fila e cria match"
+        "Matchmaking processado por Edge Function — encontra par na fila e cria match",
+        "Room code generated client-side (secure random) — stored in matches.room_code"
       ]
     },
     "ranking": {

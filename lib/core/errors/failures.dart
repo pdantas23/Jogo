@@ -111,6 +111,19 @@ final class NoWallsLeftFailure extends Failure {
   const NoWallsLeftFailure() : super('Sem paredes restantes');
 }
 
+/// Anônimo tentou entrar em ranked.
+@immutable
+final class RankedNotAllowedFailure extends Failure {
+  const RankedNotAllowedFailure()
+      : super('Apenas jogadores registrados podem jogar ranked');
+}
+
+/// Jogador já está na fila de matchmaking.
+@immutable
+final class AlreadyInQueueFailure extends Failure {
+  const AlreadyInQueueFailure() : super('Já está na fila');
+}
+
 /// Partida não encontrada no banco.
 @immutable
 final class MatchNotFoundFailure extends Failure {
