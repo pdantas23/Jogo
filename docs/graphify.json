@@ -358,14 +358,25 @@
         "quoridorGameProvider"
       ],
       "dataFlow": "UI (Flame touch) → GameNotifier → PlaceWall/MovePawn → GameRepositoryImpl → Supabase Edge Function validate-move → Realtime broadcast",
-      "flameComponents": [
-        "quoridor_game (FlameGame root)",
-        "board_component",
-        "pawn_component",
-        "wall_component",
-        "wall_preview_component",
-        "cell_component"
-      ],
+      "flameComponents": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": [
+          "lib/features/game/presentation/game_components/quoridor_game.dart",
+          "lib/features/game/presentation/game_components/board_component.dart",
+          "lib/features/game/presentation/game_components/pawn_component.dart",
+          "lib/features/game/presentation/game_components/wall_component.dart",
+          "lib/features/game/presentation/game_components/wall_preview_component.dart"
+        ],
+        "invariants": [
+          "QuoridorGame is the only component with ref.listen access",
+          "All components receive data via constructor/updateState — no provider access",
+          "PawnComponent: MoveEffect lerp 150ms easeOutCubic",
+          "WallComponent: ScaleEffect 0→1 120ms easeOutBack + 6 particles on placement",
+          "Haptics: lightImpact (pawn), mediumImpact (wall), heavyImpact (victory)",
+          "BoardComponent owns coordinate conversion (screenToPosition/screenToWallSlot)"
+        ]
+      },
       "architecturalDecisions": [
         "Validação BFS anti-bloqueio executada em Edge Function server-side, não no client",
         "Client NÃO aplica ação antes da confirmação do servidor (sem estado otimista de movimentos)",
