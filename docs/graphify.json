@@ -432,18 +432,45 @@
       ]
     },
     "ranking": {
-      "status": "planned",
-      "files": [],
-      "description": "Leaderboard global paginado por ELO",
-      "dependencies": [
-        "auth",
-        "supabase"
+      "status": "complete",
+      "completedAt": "2026-05-20",
+      "description": "Leaderboard global paginado, perfil de jogador, histórico de partidas, cálculo de ELO",
+      "dependencies": ["auth", "supabase"],
+      "files": {
+        "domain": [
+          "lib/features/ranking/domain/entities/ranking_entry_entity.dart",
+          "lib/features/ranking/domain/entities/match_history_entry_entity.dart",
+          "lib/features/ranking/domain/repositories/ranking_repository.dart",
+          "lib/features/ranking/domain/usecases/get_leaderboard.dart",
+          "lib/features/ranking/domain/usecases/get_player_profile.dart",
+          "lib/features/ranking/domain/usecases/get_match_history.dart",
+          "lib/features/ranking/domain/usecases/get_my_rank.dart"
+        ],
+        "data": [
+          "lib/features/ranking/data/datasources/ranking_remote_datasource.dart",
+          "lib/features/ranking/data/repositories/ranking_repository_impl.dart"
+        ],
+        "presentation": [
+          "lib/features/ranking/presentation/providers/ranking_notifier.dart",
+          "lib/features/ranking/presentation/providers/ranking_provider.dart",
+          "lib/features/ranking/presentation/screens/ranking_screen.dart"
+        ],
+        "edgeFunction": ["supabase/functions/elo-update/index.ts"],
+        "migrations": ["supabase/migrations/006_match_history_view.sql"]
+      },
+      "tests": [
+        "test/unit/features/ranking/domain/usecases/elo_calculation_test.dart",
+        "test/unit/features/ranking/data/ranking_repository_impl_test.dart"
       ],
-      "exposedProviders": [
-        "rankingProvider"
-      ],
-      "usecases": [
-        "get_leaderboard"
+      "testCoverage": "21/21 passing",
+      "exposedProviders": ["rankingNotifierProvider"],
+      "invariants": [
+        "ELO calculated in Edge Function only — never client-side",
+        "Leaderboard filters is_anonymous=false",
+        "GetMyRank: COUNT(*) WHERE elo > myElo AND !anonymous + 1",
+        "K-factor: 32 (<10 games), 24 (<50), 16 (>=50)",
+        "ELO minimum: 100",
+        "match_history_view JOIN for efficient history queries"
       ]
     },
     "settings": {
