@@ -317,12 +317,45 @@
         ]
       },
       "presentation": {
-        "status": "planned"
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "providers": [
+            "lib/features/game/presentation/providers/game_notifier.dart",
+            "lib/features/game/presentation/providers/game_provider.dart",
+            "lib/features/game/presentation/providers/timer_provider.dart"
+          ],
+          "screens": [
+            "lib/features/game/presentation/screens/game_screen.dart"
+          ],
+          "widgets": [
+            "lib/features/game/presentation/widgets/game_hud.dart",
+            "lib/features/game/presentation/widgets/game_result_overlay.dart"
+          ],
+          "flameComponents": [
+            "lib/features/game/presentation/game_components/quoridor_game.dart"
+          ],
+          "domainAdditions": [
+            "lib/features/game/domain/value_objects/interaction_mode.dart"
+          ]
+        },
+        "tests": [
+          "test/unit/features/game/presentation/providers/game_notifier_test.dart"
+        ],
+        "testCoverage": "11/11 passing",
+        "invariants": [
+          "GameNotifier accepts GameRepository interface — not impl",
+          "ref.listen in QuoridorGame — not ref.watch, avoids Flame rebuild",
+          "Offline mode: bot via _scheduleBotMove with delay per difficulty",
+          "Online mode: watchMatch via Realtime subscription",
+          "TimerProvider ticks every second, auto-resign on timeout",
+          "InteractionMode enum in domain — not presentation"
+        ]
       },
       "exposedProviders": [
         "gameNotifierProvider",
-        "boardProvider",
-        "timerProvider"
+        "timerProvider",
+        "quoridorGameProvider"
       ],
       "dataFlow": "UI (Flame touch) → GameNotifier → PlaceWall/MovePawn → GameRepositoryImpl → Supabase Edge Function validate-move → Realtime broadcast",
       "flameComponents": [

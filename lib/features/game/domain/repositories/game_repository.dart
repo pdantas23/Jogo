@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 
 import 'package:quoridor/core/errors/failures.dart';
+import 'package:quoridor/features/game/data/models/move_model.dart';
 import 'package:quoridor/features/game/domain/entities/game_state_entity.dart';
 
 /// Contrato do repositório de partidas.
@@ -20,6 +21,20 @@ abstract interface class GameRepository {
   /// Persiste o estado atualizado da partida após uma jogada.
   Future<Either<Failure, GameStateEntity>> updateMatch(
     GameStateEntity state,
+  );
+
+  /// Submete um movimento via RPC (transação atômica).
+  Future<Either<Failure, Unit>> submitMove({
+    required String matchId,
+    required String playerId,
+    required MoveModel move,
+    required GameStateEntity newState,
+  });
+
+  /// Marca desistência da partida.
+  Future<Either<Failure, Unit>> resignMatch(
+    String matchId,
+    String playerId,
   );
 
   /// Stream de atualizações em tempo real de uma partida.

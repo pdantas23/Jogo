@@ -89,10 +89,7 @@ final class GameRepositoryImpl implements GameRepository {
     });
   }
 
-  /// Submete um movimento via RPC (transação atômica).
-  ///
-  /// Usado pelo provider — não faz parte da interface genérica
-  /// [GameRepository], mas é exposto publicamente para T10.
+  @override
   Future<Either<Failure, Unit>> submitMove({
     required String matchId,
     required String playerId,
@@ -126,7 +123,7 @@ final class GameRepositoryImpl implements GameRepository {
         () => _remote.getMovesFrom(matchId, fromMoveNumber),
       );
 
-  /// Marca desistência.
+  @override
   Future<Either<Failure, Unit>> resignMatch(
     String matchId,
     String playerId,
