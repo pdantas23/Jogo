@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "lastUpdated": "2026-05-19",
+  "lastUpdated": "2026-05-20",
   "projectName": "Quoridor Mobile",
   "stack": {
     "framework": "Flutter 3.22+",
@@ -87,7 +87,7 @@
       "architecturalDecisions": []
     },
     "auth": {
-      "status": "domain_data_complete",
+      "status": "complete",
       "description": "Autenticação via Supabase: Google OAuth, Apple Sign-In, Anônimo, upgrade de conta",
       "dependencies": [
         "supabase",
@@ -139,103 +139,374 @@
         "upgrade_with_email",
         "sign_out",
         "get_current_user",
-        "watch_auth_state"
+        "watch_auth_state",
+        "sign_in_with_email_password"
       ],
       "invariants": [
-        "App never forces login — signInAnonymously is automatic on launch",
+        "SplashScreen is the ONLY caller of signInAnonymous",
+        "currentUserProvider never null after Splash in normal use",
         "canPlayRanked is the ONLY guard for ranked access",
         "upgradeWithEmail preserves existing UUID"
       ],
-      "testCoverage": "51/51 passing, ≥90% coverage"
+      "testCoverage": "51/51 passing, ≥90% coverage",
+      "presentation": {
+        "status": "complete",
+        "files": {
+          "providers": [
+            "lib/features/auth/presentation/providers/auth_provider.dart",
+            "lib/features/auth/presentation/providers/auth_notifier.dart"
+          ],
+          "screens": [
+            "lib/features/auth/presentation/screens/splash_screen.dart",
+            "lib/features/auth/presentation/screens/login_screen.dart",
+            "lib/features/auth/presentation/screens/register_screen.dart",
+            "lib/features/auth/presentation/screens/upgrade_account_screen.dart"
+          ],
+          "widgets": [
+            "lib/features/auth/presentation/widgets/auth_form_field.dart",
+            "lib/features/auth/presentation/widgets/google_sign_in_button.dart",
+            "lib/features/auth/presentation/widgets/apple_sign_in_button.dart"
+          ]
+        },
+        "exposedProviders": [
+          "currentUserProvider",
+          "authNotifierProvider"
+        ],
+        "guards": {
+          "/game/ranked": "anonymous → /auth/upgrade",
+          "/auth/login|register": "authenticated → /home",
+          "/auth/upgrade": "registered → /home"
+        }
+      }
     },
     "game": {
-      "status": "planned",
-      "files": [],
+      "status": "in_progress",
       "description": "Lógica central do Quoridor: tabuleiro 9x9, peões, paredes, turnos, vitória",
       "dependencies": [
         "auth",
         "supabase_realtime"
       ],
+      "domain": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "entities": [
+            "lib/features/game/domain/entities/board_entity.dart",
+            "lib/features/game/domain/entities/pawn_entity.dart",
+            "lib/features/game/domain/entities/wall_entity.dart",
+            "lib/features/game/domain/entities/game_state_entity.dart",
+            "lib/features/game/domain/entities/bot_entity.dart"
+          ],
+          "valueObjects": [
+            "lib/features/game/domain/value_objects/position.dart",
+            "lib/features/game/domain/value_objects/wall_placement.dart",
+            "lib/features/game/domain/value_objects/wall_orientation.dart",
+            "lib/features/game/domain/value_objects/player_color.dart",
+            "lib/features/game/domain/value_objects/game_mode.dart",
+            "lib/features/game/domain/value_objects/game_status.dart",
+            "lib/features/game/domain/value_objects/bot_difficulty.dart"
+          ],
+          "repositories": [
+            "lib/features/game/domain/repositories/game_repository.dart"
+          ],
+          "usecases": [
+            "lib/features/game/domain/usecases/initialize_game.dart",
+            "lib/features/game/domain/usecases/move_pawn.dart",
+            "lib/features/game/domain/usecases/place_wall.dart",
+            "lib/features/game/domain/usecases/validate_wall_placement.dart",
+            "lib/features/game/domain/usecases/get_valid_pawn_moves.dart",
+            "lib/features/game/domain/usecases/check_victory.dart",
+            "lib/features/game/domain/usecases/resign_game.dart"
+          ],
+          "core": [
+            "lib/core/utils/pathfinding.dart"
+          ]
+        },
+        "tests": [
+          "test/unit/core/utils/pathfinding_test.dart",
+          "test/unit/features/game/domain/value_objects/position_test.dart",
+          "test/unit/features/game/domain/value_objects/wall_placement_test.dart",
+          "test/unit/features/game/domain/entities/board_entity_test.dart",
+          "test/unit/features/game/domain/usecases/get_valid_pawn_moves_test.dart",
+          "test/unit/features/game/domain/usecases/validate_wall_placement_test.dart",
+          "test/unit/features/game/domain/usecases/move_pawn_test.dart",
+          "test/unit/features/game/domain/usecases/place_wall_test.dart",
+          "test/unit/features/game/domain/usecases/check_victory_test.dart",
+          "test/unit/features/game/domain/usecases/initialize_game_test.dart",
+          "test/unit/features/game/domain/usecases/resign_game_test.dart"
+        ],
+        "testCoverage": "120/120 passing",
+        "invariants": [
+          "Position: col/row 0-8, create() retorna Either",
+          "WallPlacement: col/row 0-7, blockedEdges() retorna exatamente 2 pares",
+          "BFS: Pathfinding.hasPath() valida caminho para targetRow",
+          "GetValidPawnMoves: básico + salto direto + salto lateral (parede e borda)",
+          "ValidateWallPlacement: posição válida + sem sobreposição + BFS ok",
+          "CheckVictory: P1 vence em row 8, P2 vence em row 0",
+          "MovePawn/PlaceWall: validam turno, status, e delegam a sub-usecases",
+          "Use cases são puros (sincronos) — repositório é apenas para persistência"
+        ]
+      },
+      "data": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "models": [
+            "lib/features/game/data/models/game_state_model.dart",
+            "lib/features/game/data/models/move_model.dart",
+            "lib/features/game/data/models/wall_model.dart"
+          ],
+          "mappers": [
+            "lib/features/game/data/mappers/game_mapper.dart"
+          ],
+          "datasources": [
+            "lib/features/game/data/datasources/game_remote_datasource.dart",
+            "lib/features/game/data/datasources/game_local_datasource.dart"
+          ],
+          "repositories": [
+            "lib/features/game/data/repositories/game_repository_impl.dart"
+          ],
+          "migrations": [
+            "supabase/migrations/005_submit_move_rpc.sql"
+          ]
+        },
+        "tests": [
+          "test/unit/features/game/data/models/game_state_model_test.dart",
+          "test/unit/features/game/data/models/move_model_test.dart",
+          "test/unit/features/game/data/models/wall_model_test.dart",
+          "test/unit/features/game/data/mappers/game_mapper_test.dart",
+          "test/unit/features/game/data/repositories/game_repository_impl_test.dart"
+        ],
+        "testCoverage": "31/31 passing",
+        "invariants": [
+          "submitMove usa RPC submit_move — nunca INSERT direto",
+          "Modo offline nunca toca Supabase — GameRepositoryImpl verifica modo",
+          "board_state JSONB: p1, p2, walls[], p1_walls_left, p2_walls_left, move_count",
+          "GameMapper round-trip preserva todos os dados",
+          "Errors: SupabaseException → ServerFailure/MatchNotFoundFailure, HiveException → CacheFailure"
+        ]
+      },
+      "bot": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "domain": [
+            "lib/features/game/domain/services/game_action.dart",
+            "lib/features/game/domain/services/bot_service.dart"
+          ],
+          "data": [
+            "lib/features/game/data/services/easy_strategy.dart",
+            "lib/features/game/data/services/medium_strategy.dart",
+            "lib/features/game/data/services/hard_strategy.dart",
+            "lib/features/game/data/services/minimax_bot_service.dart"
+          ],
+          "core": [
+            "lib/core/utils/pathfinding.dart (shortestPathLength)"
+          ]
+        },
+        "tests": [
+          "test/unit/features/game/data/services/bot_service_test.dart"
+        ],
+        "testCoverage": "15/15 passing (50-game simulations included)",
+        "invariants": [
+          "Easy: random pawn moves only, never places walls",
+          "Medium: minimax depth 2, Manhattan heuristic, walls when opponent ≤ 3 from target",
+          "Hard: minimax depth 4, alpha-beta pruning, BFS heuristic, Isolate.run, 450ms internal limit",
+          "GameAction sealed class in domain, applyAction() reuses domain use cases",
+          "Bot never calls repository/Supabase — domain pure"
+        ]
+      },
+      "presentation": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "providers": [
+            "lib/features/game/presentation/providers/game_notifier.dart",
+            "lib/features/game/presentation/providers/game_provider.dart",
+            "lib/features/game/presentation/providers/timer_provider.dart"
+          ],
+          "screens": [
+            "lib/features/game/presentation/screens/game_screen.dart"
+          ],
+          "widgets": [
+            "lib/features/game/presentation/widgets/game_hud.dart",
+            "lib/features/game/presentation/widgets/game_result_overlay.dart"
+          ],
+          "flameComponents": [
+            "lib/features/game/presentation/game_components/quoridor_game.dart"
+          ],
+          "domainAdditions": [
+            "lib/features/game/domain/value_objects/interaction_mode.dart"
+          ]
+        },
+        "tests": [
+          "test/unit/features/game/presentation/providers/game_notifier_test.dart"
+        ],
+        "testCoverage": "11/11 passing",
+        "invariants": [
+          "GameNotifier accepts GameRepository interface — not impl",
+          "ref.listen in QuoridorGame — not ref.watch, avoids Flame rebuild",
+          "Offline mode: bot via _scheduleBotMove with delay per difficulty",
+          "Online mode: watchMatch via Realtime subscription",
+          "TimerProvider ticks every second, auto-resign on timeout",
+          "InteractionMode enum in domain — not presentation"
+        ]
+      },
       "exposedProviders": [
         "gameNotifierProvider",
-        "boardProvider",
-        "timerProvider"
+        "timerProvider",
+        "quoridorGameProvider"
       ],
       "dataFlow": "UI (Flame touch) → GameNotifier → PlaceWall/MovePawn → GameRepositoryImpl → Supabase Edge Function validate-move → Realtime broadcast",
-      "usecases": [
-        "move_pawn",
-        "place_wall",
-        "validate_wall_placement (BFS anti-bloqueio — server-side)",
-        "check_victory",
-        "get_valid_moves"
-      ],
-      "entities": [
-        "board_entity",
-        "pawn_entity",
-        "wall_entity",
-        "game_state_entity"
-      ],
-      "valueObjects": [
-        "position (col 0-8, row 0-8)",
-        "wall_placement (pos + orientation h|v)",
-        "player_color"
-      ],
-      "flameComponents": [
-        "quoridor_game (FlameGame root)",
-        "board_component",
-        "pawn_component",
-        "wall_component",
-        "wall_preview_component",
-        "cell_component"
-      ],
+      "flameComponents": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": [
+          "lib/features/game/presentation/game_components/quoridor_game.dart",
+          "lib/features/game/presentation/game_components/board_component.dart",
+          "lib/features/game/presentation/game_components/pawn_component.dart",
+          "lib/features/game/presentation/game_components/wall_component.dart",
+          "lib/features/game/presentation/game_components/wall_preview_component.dart"
+        ],
+        "invariants": [
+          "QuoridorGame is the only component with ref.listen access",
+          "All components receive data via constructor/updateState — no provider access",
+          "PawnComponent: MoveEffect lerp 150ms easeOutCubic",
+          "WallComponent: ScaleEffect 0→1 120ms easeOutBack + 6 particles on placement",
+          "Haptics: lightImpact (pawn), mediumImpact (wall), heavyImpact (victory)",
+          "BoardComponent owns coordinate conversion (screenToPosition/screenToWallSlot)"
+        ]
+      },
       "architecturalDecisions": [
         "Validação BFS anti-bloqueio executada em Edge Function server-side, não no client",
-        "Client NÃO aplica ação antes da confirmação do servidor (sem estado otimista de movimentos)"
+        "Client NÃO aplica ação antes da confirmação do servidor (sem estado otimista de movimentos)",
+        "Use cases de game são puros/sincronos — não chamam repositório, apenas computam novo estado",
+        "BoardEntity.hasWallBetween() e WallPlacement.blockedEdges() encapsulam queries de adjacência",
+        "WallPlacement.overlapsWith() valida sobreposição antes do BFS (mais barato)"
       ]
     },
     "matchmaking": {
-      "status": "planned",
-      "files": [],
+      "status": "complete",
+      "completedAt": "2026-05-20",
       "description": "Fila ranqueada por ELO (±200), salas privadas com room_code",
-      "dependencies": [
-        "auth",
-        "supabase"
+      "dependencies": ["auth", "supabase"],
+      "files": {
+        "domain": [
+          "lib/features/matchmaking/domain/entities/match_entity.dart",
+          "lib/features/matchmaking/domain/entities/queue_entry_entity.dart",
+          "lib/features/matchmaking/domain/repositories/matchmaking_repository.dart",
+          "lib/features/matchmaking/domain/usecases/join_queue.dart",
+          "lib/features/matchmaking/domain/usecases/leave_queue.dart",
+          "lib/features/matchmaking/domain/usecases/watch_queue_status.dart",
+          "lib/features/matchmaking/domain/usecases/create_private_room.dart",
+          "lib/features/matchmaking/domain/usecases/join_private_room.dart"
+        ],
+        "data": [
+          "lib/features/matchmaking/data/datasources/matchmaking_remote_datasource.dart",
+          "lib/features/matchmaking/data/repositories/matchmaking_repository_impl.dart"
+        ],
+        "presentation": [
+          "lib/features/matchmaking/presentation/providers/matchmaking_notifier.dart",
+          "lib/features/matchmaking/presentation/providers/matchmaking_provider.dart",
+          "lib/features/matchmaking/presentation/screens/lobby_screen.dart",
+          "lib/features/matchmaking/presentation/screens/waiting_screen.dart"
+        ],
+        "edgeFunction": ["supabase/functions/matchmaking/index.ts"]
+      },
+      "tests": [
+        "test/unit/features/matchmaking/domain/usecases/matchmaking_usecases_test.dart",
+        "test/unit/features/matchmaking/data/matchmaking_repository_impl_test.dart"
       ],
-      "exposedProviders": [
-        "matchmakingProvider"
-      ],
-      "usecases": [
-        "join_queue",
-        "leave_queue",
-        "create_private_room"
+      "testCoverage": "15/15 passing",
+      "exposedProviders": ["matchmakingNotifierProvider"],
+      "invariants": [
+        "JoinQueue validates canPlayRanked in use case — not just UI",
+        "Room code 6 chars, expires in 10 min (checked via created_at)",
+        "WatchQueueStatus uses Realtime on matches table",
+        "Edge Function: casual=any pair, ranked=ELO±200 (expands ±50/min)",
+        "RankedNotAllowedFailure + AlreadyInQueueFailure added to failures"
       ],
       "architecturalDecisions": [
-        "Matchmaking processado por Edge Function — encontra par na fila e cria match"
+        "Matchmaking processado por Edge Function — encontra par na fila e cria match",
+        "Room code generated client-side (secure random) — stored in matches.room_code"
       ]
     },
     "ranking": {
-      "status": "planned",
-      "files": [],
-      "description": "Leaderboard global paginado por ELO",
-      "dependencies": [
-        "auth",
-        "supabase"
+      "status": "complete",
+      "completedAt": "2026-05-20",
+      "description": "Leaderboard global paginado, perfil de jogador, histórico de partidas, cálculo de ELO",
+      "dependencies": ["auth", "supabase"],
+      "files": {
+        "domain": [
+          "lib/features/ranking/domain/entities/ranking_entry_entity.dart",
+          "lib/features/ranking/domain/entities/match_history_entry_entity.dart",
+          "lib/features/ranking/domain/repositories/ranking_repository.dart",
+          "lib/features/ranking/domain/usecases/get_leaderboard.dart",
+          "lib/features/ranking/domain/usecases/get_player_profile.dart",
+          "lib/features/ranking/domain/usecases/get_match_history.dart",
+          "lib/features/ranking/domain/usecases/get_my_rank.dart"
+        ],
+        "data": [
+          "lib/features/ranking/data/datasources/ranking_remote_datasource.dart",
+          "lib/features/ranking/data/repositories/ranking_repository_impl.dart"
+        ],
+        "presentation": [
+          "lib/features/ranking/presentation/providers/ranking_notifier.dart",
+          "lib/features/ranking/presentation/providers/ranking_provider.dart",
+          "lib/features/ranking/presentation/screens/ranking_screen.dart"
+        ],
+        "edgeFunction": ["supabase/functions/elo-update/index.ts"],
+        "migrations": ["supabase/migrations/006_match_history_view.sql"]
+      },
+      "tests": [
+        "test/unit/features/ranking/domain/usecases/elo_calculation_test.dart",
+        "test/unit/features/ranking/data/ranking_repository_impl_test.dart"
       ],
-      "exposedProviders": [
-        "rankingProvider"
-      ],
-      "usecases": [
-        "get_leaderboard"
+      "testCoverage": "21/21 passing",
+      "exposedProviders": ["rankingNotifierProvider"],
+      "invariants": [
+        "ELO calculated in Edge Function only — never client-side",
+        "Leaderboard filters is_anonymous=false",
+        "GetMyRank: COUNT(*) WHERE elo > myElo AND !anonymous + 1",
+        "K-factor: 32 (<10 games), 24 (<50), 16 (>=50)",
+        "ELO minimum: 100",
+        "match_history_view JOIN for efficient history queries"
       ]
     },
     "settings": {
-      "status": "planned",
-      "files": [],
-      "description": "Preferências do usuário, tema, idioma",
-      "dependencies": [
-        "auth"
+      "status": "complete",
+      "completedAt": "2026-05-20",
+      "description": "Settings, Analytics, Feature Flags, Connectivity, HomeScreen",
+      "dependencies": ["auth"],
+      "files": {
+        "core": [
+          "lib/core/services/analytics_service.dart",
+          "lib/core/services/feature_flag_service.dart",
+          "lib/core/services/connectivity_service.dart",
+          "lib/core/providers/core_providers.dart (updated)"
+        ],
+        "presentation": [
+          "lib/features/settings/presentation/providers/settings_notifier.dart",
+          "lib/features/settings/presentation/screens/settings_screen.dart",
+          "lib/features/settings/presentation/screens/home_screen.dart"
+        ]
+      },
+      "tests": ["test/unit/core/services/feature_flag_service_test.dart"],
+      "testCoverage": "6/6 passing",
+      "exposedProviders": [
+        "settingsNotifierProvider",
+        "analyticsServiceProvider",
+        "featureFlagsProvider",
+        "connectivityProvider"
       ],
-      "exposedProviders": []
+      "invariants": [
+        "Analytics never blocks UI — fire-and-forget with unawaited()",
+        "Analytics never logs PII — userId only",
+        "FeatureFlagService has hardcoded defaults — never crashes",
+        "Feature flags cached in Hive with 5-min TTL",
+        "Settings persisted via SharedPreferences",
+        "ConnectivityService wraps connectivity_plus stream"
+      ]
     }
   },
   "database": {

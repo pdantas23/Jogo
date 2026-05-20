@@ -61,8 +61,24 @@ final class AccountLinkFailure extends Failure {
 }
 
 // ---------------------------------------------------------------------------
+// Posição
+// ---------------------------------------------------------------------------
+
+/// Coordenadas fora do tabuleiro (col/row devem ser 0–8).
+@immutable
+final class InvalidPositionFailure extends Failure {
+  const InvalidPositionFailure() : super('Posição fora do tabuleiro');
+}
+
+// ---------------------------------------------------------------------------
 // Jogo
 // ---------------------------------------------------------------------------
+
+/// Operação tentada em partida que não está ativa.
+@immutable
+final class GameNotActiveFailure extends Failure {
+  const GameNotActiveFailure() : super('Partida não está ativa');
+}
 
 /// Movimento de peão inválido (célula não alcançável).
 @immutable
@@ -93,6 +109,19 @@ final class NotYourTurnFailure extends Failure {
 @immutable
 final class NoWallsLeftFailure extends Failure {
   const NoWallsLeftFailure() : super('Sem paredes restantes');
+}
+
+/// Anônimo tentou entrar em ranked.
+@immutable
+final class RankedNotAllowedFailure extends Failure {
+  const RankedNotAllowedFailure()
+      : super('Apenas jogadores registrados podem jogar ranked');
+}
+
+/// Jogador já está na fila de matchmaking.
+@immutable
+final class AlreadyInQueueFailure extends Failure {
+  const AlreadyInQueueFailure() : super('Já está na fila');
 }
 
 /// Partida não encontrada no banco.

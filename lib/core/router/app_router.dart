@@ -1,30 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
 import 'package:quoridor/core/constants/route_constants.dart';
 import 'package:quoridor/core/router/route_guards.dart';
+import 'package:quoridor/features/auth/presentation/providers/auth_provider.dart';
+import 'package:quoridor/features/auth/presentation/screens/login_screen.dart';
+import 'package:quoridor/features/auth/presentation/screens/register_screen.dart';
+import 'package:quoridor/features/auth/presentation/screens/splash_screen.dart';
+import 'package:quoridor/features/auth/presentation/screens/upgrade_account_screen.dart';
+import 'package:quoridor/features/game/domain/value_objects/bot_difficulty.dart';
+import 'package:quoridor/features/game/domain/value_objects/game_mode.dart';
+import 'package:quoridor/features/game/presentation/screens/game_screen.dart';
+import 'package:quoridor/features/matchmaking/presentation/screens/lobby_screen.dart';
+import 'package:quoridor/features/ranking/presentation/screens/ranking_screen.dart';
+import 'package:quoridor/features/settings/presentation/screens/home_screen.dart';
+import 'package:quoridor/features/settings/presentation/screens/settings_screen.dart';
 
-// ---------------------------------------------------------------------------
-// Placeholders — substituídos pelas telas reais em T06–T13
-// ---------------------------------------------------------------------------
-
-class _PlaceholderScreen extends StatelessWidget {
-  const _PlaceholderScreen(this.name);
-  final String name;
-
-  @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: Center(child: Text(name)));
-}
-
-// ---------------------------------------------------------------------------
-// Provider do router
-// ---------------------------------------------------------------------------
-
-/// Provider global do GoRouter.
-///
-/// Usa RouterNotifier para reagir ao estado de auth.
-/// Guards de auth ativados em T06.
+/// Provider global do GoRouter — todas as rotas conectadas.
 final appRouterProvider = Provider<GoRouter>((ref) {
   final notifier = _RouterNotifier(ref);
   return GoRouter(
@@ -34,68 +27,68 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(
         path: RouteConstants.splash,
-        builder: (context, state) => const _PlaceholderScreen('Splash'),
+        builder: (_, _) => const SplashScreen(),
       ),
       GoRoute(
         path: RouteConstants.home,
-        builder: (context, state) => const _PlaceholderScreen('Home'),
+        builder: (_, _) => const HomeScreen(),
       ),
       GoRoute(
         path: RouteConstants.gameOffline,
-        builder: (context, state) => const _PlaceholderScreen('Game Offline'),
+        builder: (_, _) => const GameScreen(
+          mode: GameMode.offline,
+          difficulty: BotDifficulty.easy,
+        ),
       ),
       GoRoute(
         path: RouteConstants.gameCasual,
-        builder: (context, state) => const _PlaceholderScreen('Game Casual'),
+        builder: (_, _) => const GameScreen(
+          mode: GameMode.casual,
+        ),
       ),
       GoRoute(
         path: RouteConstants.gameRanked,
-        builder: (context, state) => const _PlaceholderScreen('Game Ranked'),
+        builder: (_, _) => const GameScreen(
+          mode: GameMode.ranked,
+        ),
       ),
       GoRoute(
         path: RouteConstants.matchmaking,
-        builder: (context, state) =>
-            const _PlaceholderScreen('Matchmaking'),
+        builder: (_, _) => const LobbyScreen(),
       ),
       GoRoute(
         path: RouteConstants.ranking,
-        builder: (context, state) => const _PlaceholderScreen('Ranking'),
+        builder: (_, _) => const RankingScreen(),
       ),
       GoRoute(
         path: RouteConstants.settings,
-        builder: (context, state) => const _PlaceholderScreen('Settings'),
+        builder: (_, _) => const SettingsScreen(),
       ),
       GoRoute(
         path: RouteConstants.authLogin,
-        builder: (context, state) => const _PlaceholderScreen('Login'),
+        builder: (_, _) => const LoginScreen(),
       ),
       GoRoute(
         path: RouteConstants.authRegister,
-        builder: (context, state) =>
-            const _PlaceholderScreen('Register'),
+        builder: (_, _) => const RegisterScreen(),
       ),
       GoRoute(
         path: RouteConstants.authUpgrade,
-        builder: (context, state) =>
-            const _PlaceholderScreen('Upgrade Account'),
+        builder: (_, _) => const UpgradeAccountScreen(),
       ),
     ],
   );
 });
 
-// ---------------------------------------------------------------------------
-// Notifier — força refresh do GoRouter quando auth muda
-// ---------------------------------------------------------------------------
-
-/// Escuta mudanças no provider de auth e notifica o GoRouter para
-/// re-avaliar os redirects. Substituir pelo provider real em T06.
+/// Escuta mudanças no `currentUserProvider` e notifica o GoRouter
+/// para re-avaliar os redirects.
 class _RouterNotifier extends ChangeNotifier {
   _RouterNotifier(this._ref) {
-    // TODO(T06): ref.listen(currentUserProvider, (prev, next) {
-    //   notifyListeners();
-    // })
+    _ref.listen(
+      currentUserProvider,
+      (_, _) => notifyListeners(),
+    );
   }
 
-  // ignore: unused_field -- substituir em T06
   final Ref _ref;
 }
