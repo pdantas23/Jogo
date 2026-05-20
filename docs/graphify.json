@@ -474,13 +474,39 @@
       ]
     },
     "settings": {
-      "status": "planned",
-      "files": [],
-      "description": "Preferências do usuário, tema, idioma",
-      "dependencies": [
-        "auth"
+      "status": "complete",
+      "completedAt": "2026-05-20",
+      "description": "Settings, Analytics, Feature Flags, Connectivity, HomeScreen",
+      "dependencies": ["auth"],
+      "files": {
+        "core": [
+          "lib/core/services/analytics_service.dart",
+          "lib/core/services/feature_flag_service.dart",
+          "lib/core/services/connectivity_service.dart",
+          "lib/core/providers/core_providers.dart (updated)"
+        ],
+        "presentation": [
+          "lib/features/settings/presentation/providers/settings_notifier.dart",
+          "lib/features/settings/presentation/screens/settings_screen.dart",
+          "lib/features/settings/presentation/screens/home_screen.dart"
+        ]
+      },
+      "tests": ["test/unit/core/services/feature_flag_service_test.dart"],
+      "testCoverage": "6/6 passing",
+      "exposedProviders": [
+        "settingsNotifierProvider",
+        "analyticsServiceProvider",
+        "featureFlagsProvider",
+        "connectivityProvider"
       ],
-      "exposedProviders": []
+      "invariants": [
+        "Analytics never blocks UI — fire-and-forget with unawaited()",
+        "Analytics never logs PII — userId only",
+        "FeatureFlagService has hardcoded defaults — never crashes",
+        "Feature flags cached in Hive with 5-min TTL",
+        "Settings persisted via SharedPreferences",
+        "ConnectivityService wraps connectivity_plus stream"
+      ]
     }
   },
   "database": {
