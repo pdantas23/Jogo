@@ -250,6 +250,36 @@
       "data": {
         "status": "planned"
       },
+      "bot": {
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "domain": [
+            "lib/features/game/domain/services/game_action.dart",
+            "lib/features/game/domain/services/bot_service.dart"
+          ],
+          "data": [
+            "lib/features/game/data/services/easy_strategy.dart",
+            "lib/features/game/data/services/medium_strategy.dart",
+            "lib/features/game/data/services/hard_strategy.dart",
+            "lib/features/game/data/services/minimax_bot_service.dart"
+          ],
+          "core": [
+            "lib/core/utils/pathfinding.dart (shortestPathLength)"
+          ]
+        },
+        "tests": [
+          "test/unit/features/game/data/services/bot_service_test.dart"
+        ],
+        "testCoverage": "15/15 passing (50-game simulations included)",
+        "invariants": [
+          "Easy: random pawn moves only, never places walls",
+          "Medium: minimax depth 2, Manhattan heuristic, walls when opponent ≤ 3 from target",
+          "Hard: minimax depth 4, alpha-beta pruning, BFS heuristic, Isolate.run, 450ms internal limit",
+          "GameAction sealed class in domain, applyAction() reuses domain use cases",
+          "Bot never calls repository/Supabase — domain pure"
+        ]
+      },
       "presentation": {
         "status": "planned"
       },

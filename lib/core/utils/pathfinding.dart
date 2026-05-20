@@ -62,6 +62,52 @@ abstract final class Pathfinding {
     return false;
   }
 
+  /// Retorna o comprimento do caminho mais curto de [start] até [targetRow].
+  ///
+  /// Retorna `null` se não existe caminho.
+  static int? shortestPathLength(
+    Position start,
+    int targetRow,
+    List<WallEntity> walls,
+  ) {
+    if (start.row == targetRow) return 0;
+
+    final blocked = _buildBlockedEdges(walls);
+    final visited = <int>{};
+    final queue = Queue<(int, int, int)>() // col, row, distance
+      ..add((start.col, start.row, 0));
+    visited.add(_posKey(start.col, start.row));
+
+    while (queue.isNotEmpty) {
+      final (col, row, dist) = queue.removeFirst();
+
+      for (final (dc, dr) in _directions) {
+        final nc = col + dc;
+        final nr = row + dr;
+
+        if (nc < 0 ||
+            nc >= GameConstants.boardSize ||
+            nr < 0 ||
+            nr >= GameConstants.boardSize) {
+          continue;
+        }
+
+        final key = _posKey(nc, nr);
+        if (visited.contains(key)) continue;
+
+        final edgeKey = _canonicalEdge(col, row, nc, nr);
+        if (blocked.contains(edgeKey)) continue;
+
+        if (nr == targetRow) return dist + 1;
+
+        visited.add(key);
+        queue.add((nc, nr, dist + 1));
+      }
+    }
+
+    return null;
+  }
+
   /// Constrói o conjunto de arestas bloqueadas a partir da lista de paredes.
   static Set<int> _buildBlockedEdges(List<WallEntity> walls) {
     final blocked = <int>{};
