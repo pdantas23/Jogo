@@ -248,7 +248,43 @@
         ]
       },
       "data": {
-        "status": "planned"
+        "status": "complete",
+        "completedAt": "2026-05-20",
+        "files": {
+          "models": [
+            "lib/features/game/data/models/game_state_model.dart",
+            "lib/features/game/data/models/move_model.dart",
+            "lib/features/game/data/models/wall_model.dart"
+          ],
+          "mappers": [
+            "lib/features/game/data/mappers/game_mapper.dart"
+          ],
+          "datasources": [
+            "lib/features/game/data/datasources/game_remote_datasource.dart",
+            "lib/features/game/data/datasources/game_local_datasource.dart"
+          ],
+          "repositories": [
+            "lib/features/game/data/repositories/game_repository_impl.dart"
+          ],
+          "migrations": [
+            "supabase/migrations/005_submit_move_rpc.sql"
+          ]
+        },
+        "tests": [
+          "test/unit/features/game/data/models/game_state_model_test.dart",
+          "test/unit/features/game/data/models/move_model_test.dart",
+          "test/unit/features/game/data/models/wall_model_test.dart",
+          "test/unit/features/game/data/mappers/game_mapper_test.dart",
+          "test/unit/features/game/data/repositories/game_repository_impl_test.dart"
+        ],
+        "testCoverage": "31/31 passing",
+        "invariants": [
+          "submitMove usa RPC submit_move — nunca INSERT direto",
+          "Modo offline nunca toca Supabase — GameRepositoryImpl verifica modo",
+          "board_state JSONB: p1, p2, walls[], p1_walls_left, p2_walls_left, move_count",
+          "GameMapper round-trip preserva todos os dados",
+          "Errors: SupabaseException → ServerFailure/MatchNotFoundFailure, HiveException → CacheFailure"
+        ]
       },
       "bot": {
         "status": "complete",
